@@ -167,16 +167,19 @@ n8n's review asked whether these lists page. None take `page`; `page=2&per_page=
 Every node operation was compared with its OpenAPI file field by field (body, query and path), not only by route. 328 of 360 operations have a documented route; the other 32 are routes the docs leave out (reviews, shipments, carriers, test-connection, MCP, save-field-order, mark-email-verified, resync refund). Fields the docs list and the plugin reads were added (beads `fluentcart-3qj`):
 
 - Admin lists (orders, customers, customer orders, coupons, products, subscriptions, licenses, tax records, shipping classes and zones, activity): `filter_type`, `advanced_filters`, `include_ids`, `select`, `user_tz`, `sort_by`/`sort_type`, and `with`/`scopes` limited to the names each filter class allows (`allowedWiths()`/`allowedScopes()`). Product, customer and attribute Get, and variant Get Many: `with`.
-- Coupon conditions `included_categories`, `excluded_categories`, `max_purchase_amount`. Customer Create `status`, `aov`; address Create `status`; customer Get `params[customer_only]`.
+- Coupon conditions `included_categories`, `excluded_categories`, `max_purchase_amount`. Customer Create and Update `status`, `aov`; address Create `status`; customer Get `params[customer_only]`.
+- New in FluentCart 2.3.5: Order Resend Receipt (`POST /orders/{order}/resend-receipt`, not in the docs yet; listed in `fluentcart-undocumented-routes.json`).
 - Order Update: `status`, `payment_status`, `subtotal`, `total_amount`, `total_paid`, `manual_discount_total`, `coupon_discount_total`, `discount`, `shipping`, `applied_coupon`, `deletedItems`, `couponCalculation`. Order Create: `currency`, `user_tz`.
 - Product Update: `post_name`, `comment_status`, `detail`, `variants`, `product_terms`, `gallery`, `metaValue`. Sending `detail` or `variants` makes it a full update (title, status, `detail.fulfillment_type`, `detail.variation_type`, and per variant `other_info.payment_type` are then required); without them `partialUpdate` saves only title, content, excerpt, status and date. Product Search `termId`; Search Variants `ids` (product IDs); Search Variant Options `include_ids`, `scopes`; Bulk Edit Data `sort_by`, `sort_type`; Change Variation Type `variation_ids`.
 - Variant Update `fulfillment_type`, `available`, `committed`, `on_hold`, `other_info`; Update Many `other_info` (merged key by key).
 - Attribute Get Many and Get Values `search`. Tax rate `for_order` (a state rate replaces the country rate). EU cross-border `reset_registration`. Category override `source_type`/`source_id` (convert a shipping override). Integration dynamic options `values`.
 - Reports: `params[currency|filterMode|variation_ids|compareType|compareDate|orderTypes|orderStatus|as_of|started_from|started_to|at_risk_limit|level|country|state|address_type|with_summary|cached|summary_only|billingInterval|rebuyAdjusted|group_by|include_none|search|sort_by|sort_order|filter_type|advanced_filters]` and top-level `search`, each only on the reports that document it. `params[page]`/`params[per_page]` on Sources are left out (n8n paging rule).
 
-Documented but ignored or broken on 2.3.4, so not added (vendor-report candidates):
+Rechecked on FluentCart 2.3.5 (lab upgraded 2026-12-19, fixtures kept; live API and a source diff against 2.3.4). 2.3.5 fixes customer Update's own-email check (it now uses the URL ID), keeps a coupon's conditions when Update sends none (partial `conditions` still reset the rest, so the node keeps sending them all), and makes address Update and Set Primary use the saved type and variant Update use the URL ID. Customer Update stores `status` and `aov` on 2.3.5; the 2.3.4 note that it ignored them did not hold (the update path is the same in both versions), so both are now on Update.
 
-- `PUT /customers/{id}` ignores `status`, `aov`, `username`, `user_nicename`, `display_name` (live: status/aov stay as created).
+Documented but ignored or broken on 2.3.5 (vendor-report candidates; each code path is unchanged from 2.3.4):
+
+- `PUT /customers/{id}` ignores `username`, `user_nicename`, `display_name`: for a customer linked to a WordPress user, all three are set from the first and last name (`updateUser`); a guest customer has no user to update.
 - Customer list `active_view`: `CustomerFilter::tabsMap()` is empty. License list `scopes`: none allowed.
 - `POST /customers/{id}/address` ignores `order_id` (live).
 - Mark as Paid `transaction_type` is not read (the source reads an undocumented `mark_paid_as`).

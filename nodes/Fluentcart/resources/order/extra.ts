@@ -337,6 +337,16 @@ export const orderExtraOperations: OpSpec[] = [
 		params: [order],
 	},
 	{
+		name: 'Resend Receipt',
+		value: 'resendReceipt',
+		action: 'Resend order receipt',
+		description:
+			"Email the order receipt to the customer again. Needs FluentCart 2.3.5 or later.",
+		method: 'POST',
+		path: `${ORDER}/resend-receipt`,
+		params: [order],
+	},
+	{
 		name: 'Resync Refund',
 		value: 'resyncRefund',
 		action: 'Resync order refund',

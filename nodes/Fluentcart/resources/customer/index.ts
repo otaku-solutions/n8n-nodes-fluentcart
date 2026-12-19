@@ -111,34 +111,34 @@ const text = (
 });
 
 function customerFields(forUpdate: boolean): INodeProperties[] {
-	// FluentCart 2.3.4 ignores 'status' and 'aov' on update (verified live 2026-12-19).
-	const createOnly: INodeProperties[] = forUpdate
-		? []
-		: [
-				{
-					displayName: 'Average Order Value',
-					name: 'aov',
-					type: 'number',
-					default: 0,
-					typeOptions: { minValue: 0 },
-					description: 'Starting average order value, in cents. FluentCart recalculates it when the customer orders.',
-					routing: { send: { type: 'body', property: 'aov', value: '={{ $value || undefined }}' } },
-				},
-				{
-					displayName: 'Status',
-					name: 'status',
-					type: 'options',
-					default: 'active',
-					description: "The customer's status. To change it later use 'Bulk Set Status'.",
-					options: [
-						{ name: 'Active', value: 'active' },
-						{ name: 'Archived', value: 'archived' },
-					],
-					routing: { send: { type: 'body', property: 'status' } },
-				},
-			];
+	// FluentCart reads 'status' and 'aov' on Create and Update (Update verified live on 2.3.5, 2026-12-19).
+	const statusAndAov: INodeProperties[] = [
+		{
+			displayName: 'Average Order Value',
+			name: 'aov',
+			type: 'number',
+			default: 0,
+			typeOptions: { minValue: 0 },
+			description: forUpdate
+				? 'Average order value, in cents. FluentCart recalculates it when the customer orders.'
+				: 'Starting average order value, in cents. FluentCart recalculates it when the customer orders.',
+			routing: { send: { type: 'body', property: 'aov', value: '={{ $value || undefined }}' } },
+		},
+		{
+			displayName: 'Status',
+			name: 'status',
+			type: 'options',
+			default: 'active',
+			description: "The customer's status",
+			options: [
+				{ name: 'Active', value: 'active' },
+				{ name: 'Archived', value: 'archived' },
+			],
+			routing: { send: { type: 'body', property: 'status' } },
+		},
+	];
 	return [
-		...createOnly.slice(0, 1),
+		...statusAndAov.slice(0, 1),
 		text('City', 'city', 'city', 'e.g. Berlin', "City of the customer's address"),
 		text('Country', 'country', 'country', 'e.g. DE', 'Two-letter country code'),
 		...(forUpdate
@@ -179,7 +179,7 @@ function customerFields(forUpdate: boolean): INodeProperties[] {
 			"Postal or ZIP code of the customer's address",
 		),
 		text('State', 'state', 'state', 'e.g. BE', 'State or province code'),
-		...createOnly.slice(1),
+		...statusAndAov.slice(1),
 		{
 			displayName: 'WordPress User ID',
 			name: 'userId',
