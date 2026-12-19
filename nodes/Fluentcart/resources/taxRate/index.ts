@@ -23,6 +23,7 @@ const rateFields = (prefix: string): ParamSpec[] => [
 	{ name: `${prefix}Name`, label: 'Name', key: 'name', optional: true, placeholder: 'e.g. VAT', description: 'Label shown at checkout' },
 	{ name: `${prefix}Group`, label: 'Group', key: 'group', optional: true, description: 'Group name used to sort rates' },
 	{ name: `${prefix}Priority`, label: 'Priority', key: 'priority', type: 'number', optional: true, description: 'Priority, from 1' },
+	{ name: `${prefix}ForOrder`, label: 'Replaces Country Rate', key: 'for_order', type: 'options', optional: true, default: 0, description: "For a state rate: whether it replaces the country rate instead of adding to it ('Compound' then has no effect)", options: [{ name: 'No', value: 0 }, { name: 'Yes', value: 1 }] },
 	{ name: `${prefix}Compound`, label: 'Compound', key: 'is_compound', type: 'options', optional: true, default: 0, description: 'Whether the rate applies on top of other taxes', options: [{ name: 'No', value: 0 }, { name: 'Yes', value: 1 }] },
 	{ name: `${prefix}ForShipping`, label: 'Shipping Rate (%)', key: 'for_shipping', type: 'number', optional: true, description: 'Rate in percent applied to shipping' },
 ];

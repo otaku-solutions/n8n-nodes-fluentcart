@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-12-19)
+
+Every operation checked against the FluentCart API docs field by field; documented fields the node didn't offer are added. All new fields are optional and sit in 'Options' or 'Additional Fields'.
+
+- Lists (orders, customers, customer orders, coupons, products, subscriptions, licenses, tax records, shipping classes and zones, activity): filter type, advanced filters, include IDs, columns, time zone, sort, and related data to include.
+- Order > Update: order and payment status, totals, discounts, coupons, removed items. Order > Create: currency and time zone.
+- Product > Update: slug, comments, and a full update with detail, variants, terms, gallery and meta. Product searches: category, product IDs, scopes, sort.
+- Product Variant > Update: fulfillment type, available, committed and on-hold stock, other info. Update Many: other info.
+- Coupon conditions: included and excluded categories, maximum purchase. Customer > Create and Update: status, average order value. Customer Address > Create: status. Customer, product and attribute Get: related data.
+- Reports: currency, live or test orders, variants, comparison period, sale types and the options each report documents (locations level, sources grouping and sorting, installments dates, and more), in version 2's 'Options'.
+- Order > Resend Receipt (new in FluentCart 2.3.5): email the order receipt to the customer again.
+- Tax: rate 'Replaces Country Rate', EU cross-border reset, converting a shipping override. Integration dynamic options: include IDs.
+
 ## 0.4.0 (2026-12-08)
 
 Changes asked for in n8n's verification review.

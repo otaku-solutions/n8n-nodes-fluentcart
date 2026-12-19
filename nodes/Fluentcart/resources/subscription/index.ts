@@ -14,6 +14,7 @@ import {
 	refetch,
 	outputFields,
 } from '../../shared/routing';
+import { extendCollection, listFilterOptions, sortCollection } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['subscription'], operation });
 const SUBSCRIPTION_PATH = '/subscriptions/{subscriptionId}';
@@ -257,3 +258,11 @@ export const subscriptionFields: INodeProperties[] = [
 ];
 
 addOperations('subscription', subscriptionOperations, subscriptionFields, subscriptionExtraOperations);
+
+extendCollection(
+	subscriptionFields,
+	'filters',
+	'getAll',
+	listFilterOptions({ noun: 'subscriptions', withOptions: ['admin_subscription_list', 'customer'] }),
+);
+subscriptionFields.push(sortCollection(show(['getAll']), 'subscriptions', 'created_at'));

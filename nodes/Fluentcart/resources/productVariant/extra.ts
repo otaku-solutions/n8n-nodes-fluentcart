@@ -227,6 +227,14 @@ export const productVariantExtraOperations: OpSpec[] = [
 			},
 			{ name: 'groupManageCost', label: 'Track Cost', key: 'manage_cost', type: 'boolean', optional: true, description: 'Whether to track cost' },
 			{ name: 'groupItemCost', label: 'Cost (Cents)', key: 'item_cost', type: 'number', optional: true, description: 'Cost in cents' },
+			{
+				name: 'groupOtherInfo',
+				label: 'Other Info (JSON)',
+				key: 'other_info',
+				type: 'json',
+				optional: true,
+				description: 'Extra variant settings as a JSON object. Only the keys given are merged into each variant.',
+			},
 		],
 	},
 ];

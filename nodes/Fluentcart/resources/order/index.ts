@@ -14,6 +14,7 @@ import {
 	fetchCreatedOrder,
 	priceNewOrder,
 } from './hooks';
+import { extendCollection, listFilterOptions } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['order'], operation });
 const ORDER_PATH = '/orders/{orderId}';
@@ -202,6 +203,15 @@ export const orderFields: INodeProperties[] = [
 				description: 'Code of an active FluentCart coupon to apply',
 			},
 			{
+				displayName: 'Currency',
+				name: 'currency',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. EUR',
+				description:
+					"Currency code to price the order in. Left empty, the store currency is used; another currency uses FluentCart's exchange rate.",
+			},
+			{
 				displayName: 'Discount',
 				name: 'discount',
 				type: 'number',
@@ -218,6 +228,14 @@ export const orderFields: INodeProperties[] = [
 				default: '',
 				placeholder: 'e.g. Loyalty discount',
 				description: 'Name of the discount shown on the order. Default: Discount.',
+			},
+			{
+				displayName: 'Time Zone',
+				name: 'userTz',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. America/New_York',
+				description: 'Time zone of the person placing the order, as FluentCart stores it with the order',
 			},
 		],
 	},
@@ -456,3 +474,13 @@ export const orderFields: INodeProperties[] = [
 ];
 
 addOperations('order', orderOperations, orderFields, orderExtraOperations);
+
+extendCollection(
+	orderFields,
+	'filters',
+	'getAll',
+	listFilterOptions({
+		noun: 'orders',
+		withOptions: ['admin_customer_orders', 'admin_order_list', 'customer', 'customer.primary_billing_address', 'order_items'],
+	}),
+);

@@ -13,6 +13,7 @@ import {
 import { addOperations } from '../../shared/builder';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 import { keepCouponRequiredFields } from './hooks';
+import { extendCollection, listFilterOptions, sortCollection } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['coupon'], operation });
 const COUPON_PATH = '/coupons/{couponId}';
@@ -161,6 +162,21 @@ const conditions: INodeProperties = {
 			routing: body('conditions.email_restrictions'),
 		},
 		{
+			displayName: 'Excluded Category IDs',
+			name: 'excludedCategories',
+			type: 'string',
+			default: '',
+			placeholder: 'e.g. 123, 124',
+			description: 'Comma-separated product category IDs the coupon never applies to',
+			routing: {
+				send: {
+					type: 'body',
+					property: 'conditions.excluded_categories',
+					value: '={{ $value.split(",").map(v => Number(v.trim())).filter(Boolean) }}',
+				},
+			},
+		},
+		{
 			displayName: 'Excluded Product IDs',
 			name: 'excludedProducts',
 			type: 'string',
@@ -171,6 +187,21 @@ const conditions: INodeProperties = {
 				send: {
 					type: 'body',
 					property: 'conditions.excluded_products',
+					value: '={{ $value.split(",").map(v => Number(v.trim())).filter(Boolean) }}',
+				},
+			},
+		},
+		{
+			displayName: 'Included Category IDs',
+			name: 'includedCategories',
+			type: 'string',
+			default: '',
+			placeholder: 'e.g. 123, 124',
+			description: 'Comma-separated product category IDs the coupon is limited to',
+			routing: {
+				send: {
+					type: 'body',
+					property: 'conditions.included_categories',
 					value: '={{ $value.split(",").map(v => Number(v.trim())).filter(Boolean) }}',
 				},
 			},
@@ -198,6 +229,15 @@ const conditions: INodeProperties = {
 			typeOptions: { minValue: 0, numberPrecision: 2 },
 			description: 'Cap on the discount, in store currency. 0 means no cap.',
 			routing: body('conditions.max_discount_amount'),
+		},
+		{
+			displayName: 'Maximum Purchase',
+			name: 'maxPurchaseAmount',
+			type: 'number',
+			default: 0,
+			typeOptions: { minValue: 0, numberPrecision: 2 },
+			description: 'Largest cart total the coupon works on, in store currency. 0 means no limit.',
+			routing: body('conditions.max_purchase_amount'),
 		},
 		{
 			displayName: 'Maximum Uses',
@@ -506,3 +546,6 @@ addOperations('coupon', couponOperations, couponFields, [
 		],
 	},
 ]);
+
+extendCollection(couponFields, 'filters', 'getAll', listFilterOptions({ noun: 'coupons', withOptions: ['appliedCouponsCount'] }));
+couponFields.push(sortCollection(show(['getAll']), 'coupons', 'created_at'));

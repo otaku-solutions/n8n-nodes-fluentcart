@@ -14,6 +14,7 @@ import {
 	operationRouting,
 	outputFields,
 } from '../../shared/routing';
+import { extendCollection, listFilterOptions, relationsOptions, sortCollection, withOptions } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['customer'], operation });
 const CUSTOMER_PATH = '/customers/{customerId}';
@@ -110,7 +111,34 @@ const text = (
 });
 
 function customerFields(forUpdate: boolean): INodeProperties[] {
+	// FluentCart reads 'status' and 'aov' on Create and Update (Update verified live on 2.3.5, 2026-12-19).
+	const statusAndAov: INodeProperties[] = [
+		{
+			displayName: 'Average Order Value',
+			name: 'aov',
+			type: 'number',
+			default: 0,
+			typeOptions: { minValue: 0 },
+			description: forUpdate
+				? 'Average order value, in cents. FluentCart recalculates it when the customer orders.'
+				: 'Starting average order value, in cents. FluentCart recalculates it when the customer orders.',
+			routing: { send: { type: 'body', property: 'aov', value: '={{ $value || undefined }}' } },
+		},
+		{
+			displayName: 'Status',
+			name: 'status',
+			type: 'options',
+			default: 'active',
+			description: "The customer's status",
+			options: [
+				{ name: 'Active', value: 'active' },
+				{ name: 'Archived', value: 'archived' },
+			],
+			routing: { send: { type: 'body', property: 'status' } },
+		},
+	];
 	return [
+		...statusAndAov.slice(0, 1),
 		text('City', 'city', 'city', 'e.g. Berlin', "City of the customer's address"),
 		text('Country', 'country', 'country', 'e.g. DE', 'Two-letter country code'),
 		...(forUpdate
@@ -151,6 +179,7 @@ function customerFields(forUpdate: boolean): INodeProperties[] {
 			"Postal or ZIP code of the customer's address",
 		),
 		text('State', 'state', 'state', 'e.g. BE', 'State or province code'),
+		...statusAndAov.slice(1),
 		{
 			displayName: 'WordPress User ID',
 			name: 'userId',
@@ -268,3 +297,94 @@ export const customerFieldsDescription: INodeProperties[] = [
 ];
 
 addOperations('customer', customerOperations, customerFieldsDescription, customerExtraOperations);
+
+extendCollection(
+	customerFieldsDescription,
+	'filters',
+	'getAll',
+	listFilterOptions({
+		noun: 'customers',
+		withOptions: [
+			'admin_customer_search',
+			'billing_address',
+			'labels',
+			'primary_billing_address',
+			'primary_shipping_address',
+			'shipping_address',
+		],
+	}),
+);
+customerFieldsDescription.push(
+	withOptions(
+		{
+			displayName: 'Filters',
+			name: 'orderFilters',
+			type: 'collection',
+			placeholder: 'Add Filter',
+			default: {},
+			displayOptions: { show: show(['getOrders']) },
+			options: [
+				{
+					displayName: 'Search',
+					name: 'search',
+					type: 'string',
+					default: '',
+					placeholder: 'e.g. INV-12',
+					description: 'Matches the invoice number and item titles',
+					routing: { send: { type: 'query', property: 'search' } },
+				},
+				{
+					displayName: 'View',
+					name: 'activeView',
+					type: 'options',
+					default: 'paid',
+					description: 'Show only the orders in one of the tabs of the FluentCart orders screen',
+					options: [
+						{ name: 'Completed', value: 'completed' },
+						{ name: 'On Hold', value: 'on-hold' },
+						{ name: 'One-Time', value: 'onetime' },
+						{ name: 'Paid', value: 'paid' },
+						{ name: 'Partially Refunded', value: 'partially_refunded' },
+						{ name: 'Processing', value: 'processing' },
+						{ name: 'Refunded', value: 'refunded' },
+						{ name: 'Renewal', value: 'renewal' },
+						{ name: 'Subscription', value: 'subscription' },
+						{ name: 'Upgraded From', value: 'upgraded_from' },
+						{ name: 'Upgraded To', value: 'upgraded_to' },
+					],
+					routing: { send: { type: 'query', property: 'active_view' } },
+				},
+			],
+		},
+		listFilterOptions({ noun: 'orders', filterOnly: true }),
+	),
+	sortCollection(show(['getOrders']), 'orders', 'created_at', 'orderSort'),
+);
+customerFieldsDescription.push(
+	relationsOptions(
+		show(['get']),
+		'getOptions',
+		'customer',
+		[
+			'admin_customer_detail',
+			'billing_address',
+			'labels',
+			'primary_billing_address',
+			'primary_shipping_address',
+			'shipping_address',
+			'subscriptions',
+		],
+		[
+			{
+				displayName: 'Customer Only',
+				name: 'customerOnly',
+				type: 'boolean',
+				default: false,
+				description: "Whether to return the customer record alone, without 'selected_labels' and add-on data",
+				routing: {
+					send: { type: 'query', property: 'params[customer_only]', value: "={{ $value ? 'yes' : undefined }}" },
+				},
+			},
+		],
+	),
+);

@@ -25,7 +25,7 @@ import { taxClass } from './resources/taxClass';
 import { taxRate } from './resources/taxRate';
 import { taxRecord } from './resources/taxRecord';
 import { taxSetting } from './resources/taxSetting';
-import { reportFields, reportOperations } from './resources/report';
+import { addReportOptions, reportFields, reportOperations } from './resources/report';
 import { shipment } from './resources/shipment';
 import { subscriptionFields, subscriptionOperations } from './resources/subscription';
 import { storeFile } from './resources/storeFile';
@@ -69,6 +69,7 @@ moveIntoCollection(
 	],
 	{ name: 'reportOptions', displayName: 'Options' },
 );
+addReportOptions(reportFields);
 moveIntoCollection(subscriptionFields, 'subscription', ['skipReason'], {
 	name: 'skipRenewalFields',
 	displayName: 'Additional Fields',

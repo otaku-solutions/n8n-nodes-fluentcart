@@ -1,4 +1,5 @@
 import { defineResource, type ParamSpec } from '../../shared/builder';
+import { extendCollection, listFilterOptions } from '../../shared/listOptions';
 
 const activityId: ParamSpec = {
 	name: 'activityId',
@@ -88,5 +89,18 @@ export const activity = defineResource('activity', 'getAll', [
 				],
 			},
 		],
+	},
+]);
+
+extendCollection(activity.fields, 'getAllFields', 'getAll', [
+	...listFilterOptions({ noun: 'activity entries', filterOnly: true }),
+	{
+		displayName: 'Sort By',
+		name: 'sortBy',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. created_at',
+		description: "Column to sort the activity entries by. FluentCart uses its default order for a name that isn't a column.",
+		routing: { send: { type: 'query', property: 'sort_by', value: '={{ $value || undefined }}' } },
 	},
 ]);

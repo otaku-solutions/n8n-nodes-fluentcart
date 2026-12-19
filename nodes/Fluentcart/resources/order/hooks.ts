@@ -114,6 +114,8 @@ export async function priceNewOrder(
 	const pricing: IDataObject = { customer_id: customerId, order_items: orderItems };
 	const coupon = String(extra.couponCode ?? '').trim();
 	if (coupon) pricing.applied_coupon = { [coupon]: {} };
+	const currency = String(extra.currency ?? '').trim();
+	if (currency) pricing.currency = currency;
 	if (extra.discount) {
 		pricing.discount = {
 			type: 'fixed',
@@ -132,6 +134,8 @@ export async function priceNewOrder(
 		quote_revision: quote.quote_revision,
 		total_amount: quote.total_amount,
 	};
+	const userTz = String(extra.userTz ?? '').trim();
+	if (userTz) body.user_tz = userTz;
 	if (coupon) body.applied_coupon = quote.applied_coupons;
 	return { ...requestOptions, body };
 }

@@ -1,5 +1,5 @@
 {
- "note": "Routes registered by FluentCart 2.3.4 (free) that the vendor docs leave out. Taken from the REST route index of the test store (GET /wp-json/fluent-cart/v2) on 2026-12-06 and checked against the plugin source (app/Http/Routes/api.php).",
+ "note": "Routes registered by FluentCart 2.3.4 (free) that the vendor docs leave out. Taken from the REST route index of the test store (GET /wp-json/fluent-cart/v2) on 2026-12-06 and checked against the plugin source (app/Http/Routes/api.php). POST /orders/{}/resend-receipt added 2026-12-19: new in FluentCart 2.3.5 (route index and source), not in the docs yet.",
  "routes": [
   {
    "m": "DELETE",
@@ -184,6 +184,11 @@
   {
    "m": "PUT",
    "p": "/shipping/carriers/{}/settings",
+   "pro": false
+  },
+  {
+   "m": "POST",
+   "p": "/orders/{}/resend-receipt",
    "pro": false
   }
  ]
