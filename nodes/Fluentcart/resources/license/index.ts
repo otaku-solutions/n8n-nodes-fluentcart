@@ -6,6 +6,7 @@ import {
 } from '../../shared/descriptions';
 import { getManyFields, operationRouting, refetch, outputFields } from '../../shared/routing';
 import { formatExpirationDate } from './hooks';
+import { extendCollection, listFilterOptions, sortCollection } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['license'], operation });
 const LICENSE_PATH = '/licensing/licenses/{licenseId}';
@@ -214,3 +215,11 @@ export const licenseFields: INodeProperties[] = [
 	},
 	...outputFields(show(['get', 'getAll']), LICENSE_SIMPLE_FIELDS, LICENSE_ALL_FIELDS),
 ];
+
+extendCollection(
+	licenseFields,
+	'filters',
+	'getAll',
+	listFilterOptions({ noun: 'licenses', withOptions: ['admin_license_list', 'customer', 'product', 'productVariant'] }),
+);
+licenseFields.push(sortCollection(show(['getAll']), 'licenses', 'created_at'));

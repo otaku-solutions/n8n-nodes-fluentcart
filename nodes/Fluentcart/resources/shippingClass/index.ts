@@ -1,4 +1,5 @@
 import { defineResource, type ParamSpec } from '../../shared/builder';
+import { extendCollection, listFilterOptions, sortOptions } from '../../shared/listOptions';
 
 const classId: ParamSpec = {
 	name: 'shippingClassId',
@@ -101,4 +102,9 @@ export const shippingClass = defineResource('shippingClass', 'getAll', [
 		rootProperty: 'shipping_class',
 		params: [classId, ...fields, perItem('updatePerItem')],
 	},
+]);
+
+extendCollection(shippingClass.fields, 'getAllFields', 'getAll', [
+	...listFilterOptions({ noun: 'shipping classes', filterOnly: true }),
+	...sortOptions('shipping classes', 'name'),
 ]);

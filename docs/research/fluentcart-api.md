@@ -161,3 +161,29 @@ n8n's review asked whether these lists page. None take `page`; `page=2&per_page=
 | Media > Get Many | `GET /app/attachments` | `WP_Query` with `posts_per_page => -1` |
 | File > Get Many | `GET /files` | local driver stops after `per_page` files (default 10), no offset; S3 returns all |
 | Lookup > Get Filter Options | `GET /advance_filter/get-filter-options` | takes `limit` (sent by the node), no page |
+
+## 9. Field audit, 2026-12-19 (docs `WPManageNinja/fluent-cart-dev-docs` at 515146f, FluentCart 2.3.4 source and nodes-lab)
+
+Every node operation was compared with its OpenAPI file field by field (body, query and path), not only by route. 328 of 360 operations have a documented route; the other 32 are routes the docs leave out (reviews, shipments, carriers, test-connection, MCP, save-field-order, mark-email-verified, resync refund). Fields the docs list and the plugin reads were added (beads `fluentcart-3qj`):
+
+- Admin lists (orders, customers, customer orders, coupons, products, subscriptions, licenses, tax records, shipping classes and zones, activity): `filter_type`, `advanced_filters`, `include_ids`, `select`, `user_tz`, `sort_by`/`sort_type`, and `with`/`scopes` limited to the names each filter class allows (`allowedWiths()`/`allowedScopes()`). Product, customer and attribute Get, and variant Get Many: `with`.
+- Coupon conditions `included_categories`, `excluded_categories`, `max_purchase_amount`. Customer Create `status`, `aov`; address Create `status`; customer Get `params[customer_only]`.
+- Order Update: `status`, `payment_status`, `subtotal`, `total_amount`, `total_paid`, `manual_discount_total`, `coupon_discount_total`, `discount`, `shipping`, `applied_coupon`, `deletedItems`, `couponCalculation`. Order Create: `currency`, `user_tz`.
+- Product Update: `post_name`, `comment_status`, `detail`, `variants`, `product_terms`, `gallery`, `metaValue`. Sending `detail` or `variants` makes it a full update (title, status, `detail.fulfillment_type`, `detail.variation_type`, and per variant `other_info.payment_type` are then required); without them `partialUpdate` saves only title, content, excerpt, status and date. Product Search `termId`; Search Variants `ids` (product IDs); Search Variant Options `include_ids`, `scopes`; Bulk Edit Data `sort_by`, `sort_type`; Change Variation Type `variation_ids`.
+- Variant Update `fulfillment_type`, `available`, `committed`, `on_hold`, `other_info`; Update Many `other_info` (merged key by key).
+- Attribute Get Many and Get Values `search`. Tax rate `for_order` (a state rate replaces the country rate). EU cross-border `reset_registration`. Category override `source_type`/`source_id` (convert a shipping override). Integration dynamic options `values`.
+- Reports: `params[currency|filterMode|variation_ids|compareType|compareDate|orderTypes|orderStatus|as_of|started_from|started_to|at_risk_limit|level|country|state|address_type|with_summary|cached|summary_only|billingInterval|rebuyAdjusted|group_by|include_none|search|sort_by|sort_order|filter_type|advanced_filters]` and top-level `search`, each only on the reports that document it. `params[page]`/`params[per_page]` on Sources are left out (n8n paging rule).
+
+Documented but ignored or broken on 2.3.4, so not added (vendor-report candidates):
+
+- `PUT /customers/{id}` ignores `status`, `aov`, `username`, `user_nicename`, `display_name` (live: status/aov stay as created).
+- Customer list `active_view`: `CustomerFilter::tabsMap()` is empty. License list `scopes`: none allowed.
+- `POST /customers/{id}/address` ignores `order_id` (live).
+- Mark as Paid `transaction_type` is not read (the source reads an undocumented `mark_paid_as`).
+- Order bulk `new_status` and `manage_stock` are unused by the remaining actions; `delete_test_orders` ignores `order_ids`.
+- Order Create reads only `currency` and `user_tz` beyond the priced items; the other documented create fields are dropped. Order Update strips `tax_total`.
+- `GET /orders?payment_statuses[]=paid` answers 500 (`OrderFilter` filters on a column that doesn't exist); the same code path serves `order_statuses` and `shipping_statuses`. Not exposed.
+- Product list `search_groups` is not read. Product Search `url_mode` is read but unused.
+- Attribute Create `description`, Update `description`/`slug`, Update Value `slug`/`description`/`serial`: dropped by `Arr::only`. Attribute list `with` (no relations allowed) and `filters` (BaseFilter reads `advanced_filters`).
+- Coupon `conditions.buy_products`, `get_products`, `buy_quantity`, `get_quantity`: dropped by `CouponRequest`'s `conditions` sanitizer (live, 2026-12-19), so Buy X Get Y can't be set up over the API.
+- EU VAT: `deleteCountryRegistration` reads only `country`; `saveCountryRegistration` only `country`, `vat`, `rates` (the shared doc lists every action's fields).

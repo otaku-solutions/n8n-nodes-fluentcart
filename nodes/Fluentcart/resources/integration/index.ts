@@ -64,6 +64,7 @@ export const integration = defineResource('integration', 'getFeeds', [
 			{ name: 'optionKey', label: 'Option Key', key: 'option_key', to: 'query', required: true, placeholder: 'e.g. product_variations', description: "The field's option key, from the feed settings" },
 			{ name: 'subOptionKey', label: 'Sub-Option Key', key: 'sub_option_key', to: 'query', optional: true, placeholder: 'e.g. page', description: 'Post type, for post lookups' },
 			{ name: 'optionSearch', label: 'Search', key: 'search', to: 'query', optional: true, description: 'Text to search for' },
+			{ name: 'optionValues', label: 'Include IDs', key: 'values', to: 'query', list: true, optional: true, placeholder: 'e.g. 12, 15', description: 'Comma-separated IDs of posts to add to the choices even when the search leaves them out (post lookups only)' },
 		],
 	},
 	{

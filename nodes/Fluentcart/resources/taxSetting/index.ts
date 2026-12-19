@@ -119,6 +119,16 @@ export const taxSetting = defineResource('taxSetting', 'get', [
 			{ name: 'overrideLabel', label: 'Tax Label', key: 'tax_label', optional: true, description: 'Label shown at checkout' },
 			{ name: 'overrideClassId', label: 'Tax Class ID', key: 'class_id', type: 'number', optional: true, description: 'Tax class of the override' },
 			{
+				name: 'overrideSourceType',
+				label: 'Convert From',
+				key: 'source_type',
+				type: 'options',
+				optional: true,
+				description: "Turn an existing shipping override into this category override. Use with 'Convert From ID'.",
+				options: [{ name: 'Shipping Override', value: 'shipping' }],
+			},
+			{ name: 'overrideSourceId', label: 'Convert From ID', key: 'source_id', type: 'number', optional: true, description: "ID of the shipping override to convert, from 'Tax Rate > Get by Country'" },
+			{
 				name: 'overrideStateTax',
 				label: 'Override State Tax',
 				key: 'override_state_tax',
@@ -170,6 +180,18 @@ export const taxSetting = defineResource('taxSetting', 'get', [
 			{ name: 'ossVat', label: 'OSS VAT Number', key: 'eu_vat_settings.oss_vat', optional: true, description: 'The OSS VAT number' },
 			{ name: 'homeCountry', label: 'Home Country', key: 'eu_vat_settings.home_country', optional: true, placeholder: 'e.g. DE', description: 'Home country for home-country registration' },
 			{ name: 'homeVat', label: 'Home VAT Number', key: 'eu_vat_settings.home_vat', optional: true, description: 'The home VAT number' },
+			{
+				name: 'euResetRegistration',
+				label: 'Reset Registration Type',
+				key: 'reset_registration',
+				type: 'options',
+				optional: true,
+				description: "Whether to clear the stored registration type after saving ('Yes' clears it)",
+				options: [
+					{ name: 'No', value: 'no' },
+					{ name: 'Yes', value: 'yes' },
+				],
+			},
 		],
 	},
 	{

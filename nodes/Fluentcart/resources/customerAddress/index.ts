@@ -167,6 +167,18 @@ export const customerAddressFields: INodeProperties[] = [
 				description: 'Whether to make this the primary address of its type',
 				routing: { send: { type: 'body', property: 'is_primary', value: '={{ $value ? 1 : 0 }}' } },
 			},
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'options',
+				default: 'active',
+				description: 'Whether the address is active or archived',
+				options: [
+					{ name: 'Active', value: 'active' },
+					{ name: 'Archived', value: 'archived' },
+				],
+				routing: { send: { type: 'body', property: 'status' } },
+			},
 		],
 	},
 	{

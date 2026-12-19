@@ -7,6 +7,7 @@ import {
 import { addOperations } from '../../shared/builder';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 import { productExtraOperations } from './extra';
+import { extendCollection, listFilterOptions, relationsOptions, sortCollection } from '../../shared/listOptions';
 
 const show = (operation: string[]) => ({ resource: ['product'], operation });
 const PRODUCT_PATH = '/products/{productId}';
@@ -277,3 +278,18 @@ export const productFields: INodeProperties[] = [
 ];
 
 addOperations('product', productOperations, productFields, productExtraOperations);
+
+extendCollection(
+	productFields,
+	'filters',
+	'getAll',
+	listFilterOptions({
+		noun: 'products',
+		filterOnly: true,
+		withOptions: ['admin_order_add_product', 'admin_product_list', 'block_picker', 'detail', 'elementor_picker', 'variants'],
+	}),
+);
+productFields.push(sortCollection(show(['getAll']), 'products', 'post_date'));
+productFields.push(
+	relationsOptions(show(['get']), 'getOptions', 'product', ['block_product_detail', 'detail', 'product_menu', 'variants']),
+);

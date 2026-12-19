@@ -81,6 +81,21 @@ describe('priceNewOrder', () => {
 		expect(out.body).not.toHaveProperty('discount');
 	});
 
+	it('prices in the chosen currency and sends the time zone with the order', async () => {
+		const { ctx, request } = context(
+			{
+				customerId: '5',
+				'items.item': [{ variantId: '3', quantity: 1 }],
+				createFields: { currency: ' EUR ', userTz: 'Europe/Berlin' },
+			},
+			quote,
+		);
+		const out = await priceNewOrder.call(ctx, { url: '/orders' });
+		expect(request.mock.calls[0][1].body).toMatchObject({ currency: 'EUR' });
+		expect(request.mock.calls[0][1].body).not.toHaveProperty('user_tz');
+		expect(out.body).toMatchObject({ currency: 'EUR', user_tz: 'Europe/Berlin' });
+	});
+
 	it('needs at least one item', async () => {
 		const { ctx } = context({ customerId: '5', 'items.item': [] }, quote);
 		await expect(priceNewOrder.call(ctx, { url: '/orders' })).rejects.toBeInstanceOf(

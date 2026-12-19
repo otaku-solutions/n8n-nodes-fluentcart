@@ -1,4 +1,5 @@
 import { defineResource } from '../../shared/builder';
+import { extendCollection, listFilterOptions, sortOptions } from '../../shared/listOptions';
 
 /** Tax collected on orders, for filing. */
 export const taxRecord = defineResource('taxRecord', 'getAll', [
@@ -39,4 +40,9 @@ export const taxRecord = defineResource('taxRecord', 'getAll', [
 			{ name: 'taxRecordIds', label: 'Tax Record IDs', key: 'ids', list: true, required: true, placeholder: 'e.g. 1, 2', description: 'Comma-separated IDs of the tax records' },
 		],
 	},
+]);
+
+extendCollection(taxRecord.fields, 'getAllFields', 'getAll', [
+	...listFilterOptions({ noun: 'tax records', withOptions: ['admin_tax_report', 'order', 'tax_rate'] }),
+	...sortOptions('tax records', 'created_at'),
 ]);

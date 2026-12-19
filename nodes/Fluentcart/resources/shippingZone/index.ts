@@ -1,4 +1,5 @@
 import { defineResource, type ParamSpec } from '../../shared/builder';
+import { extendCollection, listFilterOptions, sortOptions } from '../../shared/listOptions';
 
 const zoneId: ParamSpec = {
 	name: 'shippingZoneId',
@@ -138,4 +139,13 @@ export const shippingZone = defineResource('shippingZone', 'getAll', [
 			...zoneFields('update'),
 		],
 	},
+]);
+
+extendCollection(shippingZone.fields, 'getAllFields', 'getAll', [
+	...listFilterOptions({
+		noun: 'shipping zones',
+		filterOnly: true,
+		withOptions: ['admin_shipping_zone_list', 'methodsCount'],
+	}),
+	...sortOptions('shipping zones', 'order'),
 ]);

@@ -119,7 +119,19 @@ export const productAttribute = defineResource('productAttribute', 'getAll', [
 		method: 'GET',
 		path: '/options/attr/group/{attributeGroupId}',
 		rootProperty: 'group',
-		params: [groupId],
+		params: [
+			groupId,
+			{
+				name: 'attributeWith',
+				label: 'Include Related Data',
+				key: 'with',
+				to: 'query',
+				type: 'multiOptions',
+				optional: true,
+				description: 'Related records to return with the attribute',
+				options: [{ name: 'Values', value: 'terms' }],
+			},
+		],
 	},
 	{
 		name: 'Get Library',
@@ -140,6 +152,7 @@ export const productAttribute = defineResource('productAttribute', 'getAll', [
 		rootProperty: 'groups.data',
 		paginate: true,
 		params: [
+			{ name: 'attributeSearch', label: 'Search', key: 'search', to: 'query', optional: true, placeholder: 'e.g. size', description: 'Text the ID, title or slug contains. Start with # to match the ID only.' },
 			{
 				name: 'attributeOrderBy',
 				label: 'Sort By',
@@ -169,6 +182,7 @@ export const productAttribute = defineResource('productAttribute', 'getAll', [
 		paginate: true,
 		params: [
 			groupId,
+			{ name: 'termSearch', label: 'Search', key: 'search', to: 'query', optional: true, placeholder: 'e.g. small', description: 'Text the ID, title or slug contains. Start with # to match the ID only.' },
 			{
 				name: 'termOrderBy',
 				label: 'Sort By',

@@ -525,3 +525,378 @@ export const reportFields: INodeProperties[] = [
 		routing: { send: { type: 'body', property: 'token' } },
 	},
 ];
+
+/** Query options of the reports, each sent inside FluentCart's `params[...]`. */
+const q = (property: string) => `params[${property}]`;
+const REPORT_OPTION: Record<string, INodeProperties> = {
+	currency: {
+		displayName: 'Currency',
+		name: 'currency',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. USD',
+		description: "Only orders in this currency. __all__ converts every currency to the store currency. Left empty, the store's default currency.",
+		routing: { send: { type: 'query', property: q('currency'), value: '={{ $value || undefined }}' } },
+	},
+	filterMode: {
+		displayName: 'Order Mode',
+		name: 'filterMode',
+		type: 'options',
+		default: 'live',
+		description: 'Only live or only test orders. Left out, both count.',
+		options: [
+			{ name: 'Live', value: 'live' },
+			{ name: 'Test', value: 'test' },
+		],
+		routing: { send: { type: 'query', property: q('filterMode') } },
+	},
+	variationIds: {
+		displayName: 'Variant IDs',
+		name: 'variationIds',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. 3, 7',
+		description: 'Comma-separated variant IDs. Only orders (or subscriptions) that contain them count.',
+		routing: {
+			send: {
+				type: 'query',
+				property: q('variation_ids'),
+				value: "={{ String($value).split(',').map((id) => id.trim()).filter((id) => id !== '') }}",
+			},
+		},
+	},
+	compareType: {
+		displayName: 'Compare With',
+		name: 'compareType',
+		type: 'options',
+		default: 'previous_period',
+		description: 'The period the report compares against',
+		options: [
+			{ name: 'Custom', value: 'custom' },
+			{ name: 'Previous Month', value: 'previous_month' },
+			{ name: 'Previous Period', value: 'previous_period' },
+			{ name: 'Previous Quarter', value: 'previous_quarter' },
+			{ name: 'Previous Year', value: 'previous_year' },
+		],
+		routing: { send: { type: 'query', property: q('compareType') } },
+	},
+	compareDate: {
+		displayName: 'Compare From',
+		name: 'compareDate',
+		type: 'dateTime',
+		default: '',
+		description: "Start of the comparison period, used when 'Compare With' is Custom",
+		routing: { send: { type: 'query', property: q('compareDate'), value: '={{ $value ? $value.slice(0, 10) : undefined }}' } },
+	},
+	orderTypes: {
+		displayName: 'Sale Types',
+		name: 'orderTypes',
+		type: 'multiOptions',
+		default: [],
+		description: 'Only these kinds of sale. Renewal leaves out installment payments.',
+		options: [
+			{ name: 'Installment', value: 'installment' },
+			{ name: 'Installment Payment', value: 'installment_payment' },
+			{ name: 'One-Time Payment', value: 'payment' },
+			{ name: 'Renewal', value: 'renewal' },
+			{ name: 'Subscription', value: 'subscription' },
+		],
+		routing: { send: { type: 'query', property: q('orderTypes') } },
+	},
+	orderStatus: {
+		displayName: 'Leave Out Order Statuses',
+		name: 'orderStatus',
+		type: 'multiOptions',
+		default: [],
+		description: 'Order statuses not to count. Left empty, On Hold and Failed are left out.',
+		options: [
+			{ name: 'Canceled', value: 'canceled' },
+			{ name: 'Completed', value: 'completed' },
+			{ name: 'Failed', value: 'failed' },
+			{ name: 'On Hold', value: 'on-hold' },
+			{ name: 'Processing', value: 'processing' },
+		],
+		routing: { send: { type: 'query', property: q('orderStatus') } },
+	},
+	asOf: {
+		displayName: 'As Of',
+		name: 'asOf',
+		type: 'dateTime',
+		default: '',
+		description: 'Day to measure from. Left empty, today.',
+		routing: { send: { type: 'query', property: q('as_of'), value: '={{ $value ? $value.slice(0, 10) : undefined }}' } },
+	},
+	startedFrom: {
+		displayName: 'Started From',
+		name: 'startedFrom',
+		type: 'dateTime',
+		default: '',
+		description: 'Only plans whose first paid order is on or after this day',
+		routing: { send: { type: 'query', property: q('started_from'), value: '={{ $value ? $value.slice(0, 10) : undefined }}' } },
+	},
+	startedTo: {
+		displayName: 'Started To',
+		name: 'startedTo',
+		type: 'dateTime',
+		default: '',
+		description: 'Only plans whose first paid order is on or before this day',
+		routing: { send: { type: 'query', property: q('started_to'), value: '={{ $value ? $value.slice(0, 10) : undefined }}' } },
+	},
+	atRiskLimit: {
+		displayName: 'At-Risk Rows',
+		name: 'atRiskLimit',
+		type: 'number',
+		typeOptions: { minValue: 0, maxValue: 500 },
+		default: 0,
+		description: 'Number of at-risk plans to include, 0 to 500',
+		routing: { send: { type: 'query', property: q('at_risk_limit') } },
+	},
+	riskSearch: {
+		displayName: 'Search',
+		name: 'riskSearch',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. jane@example.com',
+		description: 'Text the customer name or email contains',
+		routing: { send: { type: 'query', property: 'search', value: '={{ $value || undefined }}' } },
+	},
+	level: {
+		displayName: 'Level',
+		name: 'level',
+		type: 'options',
+		default: 'country',
+		description: 'Group by country, state or city. State and city need FluentCart Pro.',
+		options: [
+			{ name: 'City', value: 'city' },
+			{ name: 'Country', value: 'country' },
+			{ name: 'State', value: 'state' },
+		],
+		routing: { send: { type: 'query', property: q('level') } },
+	},
+	country: {
+		displayName: 'Country Code',
+		name: 'country',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. US',
+		description: "Country to drill into, needed for the State and City levels. Needs FluentCart Pro.",
+		routing: { send: { type: 'query', property: q('country'), value: '={{ $value || undefined }}' } },
+	},
+	state: {
+		displayName: 'State',
+		name: 'state',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. CA',
+		description: 'State to drill into at City level. __unknown__ selects orders with no state. Needs FluentCart Pro.',
+		routing: { send: { type: 'query', property: q('state'), value: '={{ $value || undefined }}' } },
+	},
+	addressType: {
+		displayName: 'Address Type',
+		name: 'addressType',
+		type: 'options',
+		default: 'billing',
+		description: 'Which address places an order. Shipping falls back to billing.',
+		options: [
+			{ name: 'Billing', value: 'billing' },
+			{ name: 'Shipping', value: 'shipping' },
+		],
+		routing: { send: { type: 'query', property: q('address_type') } },
+	},
+	withSummary: {
+		displayName: 'With Summary',
+		name: 'withSummary',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to also return the store-wide summary at State or City level',
+		routing: { send: { type: 'query', property: q('with_summary'), value: '={{ $value ? 1 : 0 }}' } },
+	},
+	cached: {
+		displayName: 'Allow Cached',
+		name: 'cached',
+		type: 'boolean',
+		default: false,
+		description: 'Whether the result may come from a 10-minute cache',
+		routing: { send: { type: 'query', property: q('cached'), value: '={{ $value ? 1 : 0 }}' } },
+	},
+	summaryOnly: {
+		displayName: 'Summary Only',
+		name: 'summaryOnly',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to leave out the Pro MRR breakdown and trial conversion',
+		routing: { send: { type: 'query', property: q('summary_only'), value: '={{ $value ? 1 : 0 }}' } },
+	},
+	billingInterval: {
+		displayName: 'Billing Interval',
+		name: 'billingInterval',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. monthly',
+		description: 'Only subscriptions with this billing interval. Needs FluentCart Pro.',
+		routing: { send: { type: 'query', property: q('billingInterval'), value: '={{ $value || undefined }}' } },
+	},
+	rebuyAdjusted: {
+		displayName: 'Count Rebuys as Retained',
+		name: 'rebuyAdjusted',
+		type: 'boolean',
+		default: false,
+		description: 'Whether a cancel-and-rebuy counts as retained. Needs FluentCart Pro.',
+		routing: { send: { type: 'query', property: q('rebuyAdjusted'), value: '={{ $value ? 1 : 0 }}' } },
+	},
+	groupBy: {
+		displayName: 'Group By',
+		name: 'sourceGroupBy',
+		type: 'options',
+		default: 'campaign_source_medium',
+		description: 'How to group orders. Product, Variant, Day, Week, Month and Referrer need FluentCart Pro.',
+		options: [
+			{ name: 'Campaign', value: 'campaign' },
+			{ name: 'Campaign, Source and Medium', value: 'campaign_source_medium' },
+			{ name: 'Content', value: 'content' },
+			{ name: 'Day', value: 'day' },
+			{ name: 'Medium', value: 'medium' },
+			{ name: 'Month', value: 'month' },
+			{ name: 'Product', value: 'product' },
+			{ name: 'Referrer', value: 'referrer' },
+			{ name: 'Source', value: 'source' },
+			{ name: 'Source and Medium', value: 'source_medium' },
+			{ name: 'Term', value: 'term' },
+			{ name: 'Variant', value: 'variation' },
+			{ name: 'Week', value: 'week' },
+		],
+		routing: { send: { type: 'query', property: q('group_by') } },
+	},
+	includeNone: {
+		displayName: 'Include No Source',
+		name: 'includeNone',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to add a (none) row for orders without source data',
+		routing: { send: { type: 'query', property: q('include_none'), value: '={{ $value ? 1 : 0 }}' } },
+	},
+	sourceSearch: {
+		displayName: 'Search',
+		name: 'sourceSearch',
+		type: 'string',
+		default: '',
+		description: 'Text the row label contains',
+		routing: { send: { type: 'query', property: q('search'), value: '={{ $value || undefined }}' } },
+	},
+	sortBy: {
+		displayName: 'Sort By',
+		name: 'sortBy',
+		type: 'options',
+		default: 'orders',
+		description: 'The column to sort rows by',
+		options: [
+			{ name: 'Average Net Order', value: 'average_net_order' },
+			{ name: 'Average Order', value: 'average_order' },
+			{ name: 'First Order Net', value: 'first_order_net' },
+			{ name: 'Gross Sales', value: 'gross_sales' },
+			{ name: 'Later Net', value: 'later_net' },
+			{ name: 'Lifetime Net', value: 'lifetime_net' },
+			{ name: 'Net Sales', value: 'net_sales' },
+			{ name: 'Orders', value: 'orders' },
+			{ name: 'Refund Rate', value: 'refund_rate' },
+			{ name: 'Refunds', value: 'refunds' },
+		],
+		routing: { send: { type: 'query', property: q('sort_by') } },
+	},
+	sortOrder: {
+		displayName: 'Sort Direction',
+		name: 'sortOrder',
+		type: 'options',
+		default: 'desc',
+		description: 'Sort order',
+		options: [
+			{ name: 'Ascending', value: 'asc' },
+			{ name: 'Descending', value: 'desc' },
+		],
+		routing: { send: { type: 'query', property: q('sort_order') } },
+	},
+	filterType: {
+		displayName: 'Filter Type',
+		name: 'filterType',
+		type: 'options',
+		default: 'simple',
+		description: "Simple, or Advanced to use 'Advanced Filters'. Needs FluentCart Pro.",
+		options: [
+			{ name: 'Advanced', value: 'advanced' },
+			{ name: 'Simple', value: 'simple' },
+		],
+		routing: { send: { type: 'query', property: q('filter_type') } },
+	},
+	advancedFilters: {
+		displayName: 'Advanced Filters',
+		name: 'advancedFilters',
+		type: 'json',
+		default: '[]',
+		description: "Filter conditions as FluentCart's report screen builds them. Needs FluentCart Pro.",
+		routing: {
+			send: {
+				type: 'query',
+				property: q('advanced_filters'),
+				value: '={{ typeof $value === "string" ? $value : JSON.stringify($value) }}',
+			},
+		},
+	},
+};
+
+const PERIOD = ['filterMode', 'variationIds'];
+const COMPARE = ['compareType', 'compareDate'];
+/** The documented options each report takes beyond its own top-level fields. */
+const REPORT_OPTIONS: Record<string, string[]> = {
+	revenue: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	orders: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	productSales: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	paymentMethods: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	refunds: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	coupons: ['currency', ...PERIOD, ...COMPARE, 'orderTypes'],
+	customers: ['currency', ...PERIOD, ...COMPARE],
+	couponBreakdown: [...PERIOD, 'orderTypes'],
+	failedOrders: [...PERIOD, 'orderTypes'],
+	newVsReturning: [...PERIOD, 'orderTypes'],
+	orderMix: [...PERIOD, 'orderTypes'],
+	topProducts: ['currency', ...PERIOD, 'orderTypes'],
+	dashboardStats: ['currency'],
+	futureRenewals: ['variationIds', 'asOf'],
+	installments: ['variationIds', 'startedFrom', 'startedTo', 'asOf', 'atRiskLimit'],
+	installmentsAtRisk: ['variationIds', 'startedFrom', 'startedTo', 'riskSearch'],
+	locations: [...PERIOD, ...COMPARE, 'orderTypes', 'level', 'country', 'state', 'addressType', 'withSummary'],
+	overview: ['cached'],
+	salesGrowth: [...PERIOD, 'orderStatus'],
+	sourceChannels: [...PERIOD, 'orderTypes', 'filterType', 'advancedFilters'],
+	sources: [...PERIOD, ...COMPARE, 'orderTypes', 'groupBy', 'includeNone', 'sourceSearch', 'sortBy', 'sortOrder', 'filterType', 'advancedFilters'],
+	subscriptionCohorts: ['variationIds', 'billingInterval', 'rebuyAdjusted'],
+	subscriptionHealth: ['currency', 'variationIds', 'cached'],
+	subscriptionRetention: ['variationIds', 'billingInterval'],
+	subscriptions: ['currency', ...PERIOD, ...COMPARE, 'summaryOnly'],
+};
+
+/**
+ * Adds the documented report options to the version 2 'Options' collection
+ * (`reportOptions`, made by moveIntoCollection). Run after that move. Each
+ * child shows only for the reports that take it.
+ */
+export function addReportOptions(fields: INodeProperties[]): void {
+	const collection = fields.find((field) => field.name === 'reportOptions' && field.type === 'collection');
+	if (!collection) throw new Error("addReportOptions: no 'reportOptions' collection");
+	const collectionShow = (collection.displayOptions?.show ?? {}) as Record<string, unknown>;
+	const shownFor = new Set((collectionShow.operation as string[] | undefined) ?? []);
+	const byKey = new Map<string, string[]>();
+	for (const [operation, keys] of Object.entries(REPORT_OPTIONS)) {
+		shownFor.add(operation);
+		for (const key of keys) byKey.set(key, [...(byKey.get(key) ?? []), operation]);
+	}
+	collectionShow.operation = [...shownFor];
+	const options = (collection.options ?? []) as INodeProperties[];
+	for (const [key, operations] of byKey) {
+		const child = REPORT_OPTION[key];
+		if (options.some((option) => option.name === child.name)) {
+			throw new Error(`addReportOptions: '${child.name}' is already in 'reportOptions'`);
+		}
+		options.push({ ...child, displayOptions: { show: { '/operation': operations } } });
+	}
+	collection.options = options.sort((a, b) => a.displayName.localeCompare(b.displayName));
+}

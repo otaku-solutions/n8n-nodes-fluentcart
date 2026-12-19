@@ -2,6 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import { productLocator } from '../../shared/descriptions';
 import { operationRouting } from '../../shared/routing';
 import { addOperations } from '../../shared/builder';
+import { relationsOptions } from '../../shared/listOptions';
 import { productVariantExtraOperations, variantIdField } from './extra';
 import { addProductToVariant, mergeVariant } from './hooks';
 
@@ -158,6 +159,60 @@ export const productVariantFields: INodeProperties[] = [
 			[
 				...variantFields(),
 				{
+					displayName: 'Available Stock',
+					name: 'available',
+					type: 'number',
+					typeOptions: { minValue: 0 },
+					default: 0,
+					description: 'Units free to sell, used when Track Stock is on',
+					routing: { send: { type: 'body', property: 'variants.available' } },
+				},
+				{
+					displayName: 'Committed Stock',
+					name: 'committed',
+					type: 'number',
+					typeOptions: { minValue: 0 },
+					default: 0,
+					description: 'Units sold but not yet shipped',
+					routing: { send: { type: 'body', property: 'variants.committed' } },
+				},
+				{
+					displayName: 'Fulfillment Type',
+					name: 'fulfillmentType',
+					type: 'options',
+					default: 'physical',
+					description: 'How the variant is delivered',
+					options: [
+						{ name: 'Digital', value: 'digital' },
+						{ name: 'Physical', value: 'physical' },
+					],
+					routing: { send: { type: 'body', property: 'variants.fulfillment_type' } },
+				},
+				{
+					displayName: 'On Hold Stock',
+					name: 'onHold',
+					type: 'number',
+					typeOptions: { minValue: 0 },
+					default: 0,
+					description: 'Units held for unpaid orders',
+					routing: { send: { type: 'body', property: 'variants.on_hold' } },
+				},
+				{
+					displayName: 'Other Info (JSON)',
+					name: 'otherInfo',
+					type: 'json',
+					default: '{}',
+					description:
+						"The variant's extra settings (payment type, subscription interval and so on) as a JSON object. Replaces the stored ones.",
+					routing: {
+						send: {
+							type: 'body',
+							property: 'variants.other_info',
+							value: "={{ typeof $value === 'string' ? JSON.parse($value) : $value }}",
+						},
+					},
+				},
+				{
 					displayName: 'Price (Cents)',
 					name: 'price',
 					type: 'number',
@@ -192,3 +247,6 @@ export const productVariantFields: INodeProperties[] = [
 ];
 
 addOperations('productVariant', productVariantOperations, productVariantFields, productVariantExtraOperations);
+productVariantFields.push(
+	relationsOptions(show(['getAll']), 'getAllOptions', 'variants', ['product_menu']),
+);
